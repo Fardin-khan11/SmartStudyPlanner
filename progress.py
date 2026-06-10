@@ -49,10 +49,39 @@ class ProgressPage(tk.Frame):
        
 
         # Left form
-        form_card = tk.Frame(content, bg="#1a1d2e", padx=14, pady=12, width=240)
-        form_card.pack(side=LEFT, fill=Y, padx=(0, 16))
-        form_card.pack_propagate(False)
-        self._build_form(form_card)
+        form_container = tk.Frame(content, bg="#1a1d2e", width=280)
+        form_container.pack(side=LEFT, fill=Y, padx=(0, 16))
+        form_container.pack_propagate(False)
+
+        canvas = tk.Canvas(
+            form_container,
+            bg="#1a1d2e",
+            highlightthickness=0
+            )
+        scrollbar = ttk.Scrollbar(
+            form_container,
+            orient="vertical",
+            command=canvas.yview
+            )
+
+        scrollable_frame = tk.Frame(canvas, bg="#1a1d2e")
+
+        scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+            )
+
+        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.bind_all(
+            "<MouseWheel>",
+            lambda e: canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
+            )
+
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        self._build_form(scrollable_frame)
 
         # Right table
         right = tk.Frame(content, bg="#0f1117")
